@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>七爸标题体检器</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #1f2933;
+      --muted: #667085;
+      --line: #d9dee7;
+      --accent: #2364aa;
+      --accent-dark: #174d84;
+      --good: #1f7a4d;
+      --warn: #a15c07;
+      --bad: #b42318;
+      --shadow: 0 8px 24px rgba(31, 41, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      line-height: 1.6;
+    }
+
+    .page {
+      width: min(1080px, calc(100% - 32px));
+      margin: 32px auto 48px;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .intro {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .brand-line {
+      margin: 10px 0 0;
+      color: #344054;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-top: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      border: 1px solid #c8cfda;
+      border-radius: 8px;
+      padding: 14px;
+      color: var(--text);
+      font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      outline: none;
+      background: #fff;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(35, 100, 170, 0.14);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 7px;
+      padding: 0 18px;
+      color: #fff;
+      background: var(--accent);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--accent-dark);
+    }
+
+    button.secondary {
+      color: var(--accent);
+      background: #eaf1f8;
+    }
+
+    button.secondary:hover {
+      background: #dceaf6;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .notice-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .notice {
+      margin: 0;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #f4f8fc;
+      color: #344054;
+      font-size: 14px;
+    }
+
+    .notice strong {
+      color: var(--text);
+    }
+
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .result-head h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .empty {
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .result-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .title-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .original {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .total {
+      min-width: 88px;
+      text-align: center;
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #fff;
+      font-weight: 800;
+      background: var(--accent);
+    }
+
+    .total.good {
+      background: var(--good);
+    }
+
+    .total.warn {
+      background: var(--warn);
+    }
+
+    .total.bad {
+      background: var(--bad);
+    }
+
+    .scores {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .score-item {
+      border: 1px solid #e1e5ec;
+      border-radius: 7px;
+      padding: 9px 10px;
+      background: #fafbfc;
+    }
+
+    .score-name {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .score-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .notes {
+      display: grid;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .note {
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .note strong {
+      color: #344054;
+    }
+
+    .copy-status {
+      min-height: 22px;
+      color: var(--good);
+      font-size: 14px;
+    }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 20px, 1080px);
+        margin-top: 18px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+
+      .title-row,
+      .scores {
+        grid-template-columns: 1fr;
+      }
+
+      .total {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>七爸标题体检器</h1>
+      <p class="intro">一个面向教育类公众号作者、家长博主和新媒体编辑的标题体检小工具。</p>
+      <p class="brand-line">由七点半爸爸出品</p>
+    </header>
+
+    <section class="panel" aria-labelledby="input-title">
+      <label id="input-title" for="titleInput">请输入标题，每行一个</label>
+      <textarea id="titleInput" placeholder="例如：
+某某新闻刷屏后，普通家长真正该看懂的是这三件事
+孩子一写作文就卡壳？我用这张提纲表，陪他把题目拆开了"></textarea>
+      <div class="actions">
+        <button id="rateBtn" type="button">开始评分</button>
+        <button id="copyBtn" class="secondary" type="button" disabled>复制结果</button>
+        <span id="copyStatus" class="copy-status" aria-live="polite"></span>
+      </div>
+      <div class="notice-list" aria-label="工具说明">
+        <p class="notice"><strong>隐私说明：</strong>本工具在浏览器本地运行，不会上传、保存或分析用户输入的标题。</p>
+        <p class="notice"><strong>免责声明：</strong>本工具基于规则进行初步判断，只能作为编辑参考，不能替代人工判断，也不代表任何平台的官方审核标准。</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="result-title">
+      <div class="result-head">
+        <h2 id="result-title">评分结果</h2>
+        <span id="summary" class="hint">尚未评分</span>
+      </div>
+      <div id="results" class="result-list">
+        <p class="empty">点击“开始评分”后，这里会显示每个标题的分项评分、主要问题、修改建议和改写标题。</p>
+      </div>
+    </section>
+    <footer>由七点半爸爸出品</footer>
+  </main>
+
+  <script>
+    /*
+      七爸标题体检器
+      说明：
+      1. 这是纯本地规则版，不调用 AI 或任何外部服务。
+      2. 后续要改评分口径，优先修改 RULES 里的词表和分值。
+      3. 每项分数都会限制在 0-10 分，总分满分 50 分。
+    */
+
+    const RULES = {
+      // 与三到五年级、公办教育家庭、爸爸视角、生活场景相关的词，会提升账号匹配度。
+      audienceWords: ["孩子", "家长", "父母", "妈妈", "爸爸", "带娃", "四年级", "三年级", "五年级", "小学", "小学生", "公办娃", "普通家庭", "普通家长", "娃"],
+      sceneWords: ["作业", "家校群", "兴趣班", "阅读", "作文", "数学", "小数", "考试", "期末", "开学", "放学", "周末", "展览", "电子屏幕", "手机", "同学", "老师", "班主任", "课外班"],
+      dadVoiceWords: ["一个四年级爸爸", "我看完", "我想提醒", "别急着", "先别急着", "这事没那么简单", "可以试试", "真正值得", "先看懂", "怎么陪", "怎么选", "怎么判断", "普通家庭"],
+
+      // 有明确帮助、方法、框架和清单感的词，会提升利他性。
+      utilityWords: ["方法", "清单", "避坑", "一张表", "提纲表", "表", "怎么做", "如何", "建议", "提醒", "判断", "框架", "看懂", "读懂", "搞懂", "拆解", "步骤", "办法", "指南", "三个问题", "5个判断题", "陪孩子", "陪他", "陪娃", "怎么陪", "怎么选"],
+
+      // 能带来事件感、时间感和公共讨论感的词，会提升热点感。
+      hotWords: ["新闻", "事件", "热搜", "刷屏", "爆了", "火了", "出圈", "翻车", "争议", "吵翻了", "减负", "AI", "中考", "高考", "教育局", "学校", "政策", "开学", "期末", "寒假", "暑假", "双减", "竞赛", "流感", "近视", "校园", "公共讨论"],
+      mildTrafficWords: ["爆了", "火了", "刷屏", "热搜", "破防", "出圈", "翻车", "吵翻了", "看完沉默", "刺痛家长", "鸡娃", "减负", "焦虑", "中产", "牛娃", "学霸", "避坑"],
+
+      // 数字、冲突、问句、反常识会提升打开欲，但过度夸张会扣安全分。
+      curiosityWords: ["为什么", "原来", "终于明白", "真正", "可能", "别急着", "先别", "没那么简单", "问错了", "不在", "反而", "背后", "关键", "这才是", "到底", "有关"],
+      conflictWords: ["但", "却", "不是", "不只是", "反而", "翻车", "争议", "吵翻了", "卡壳", "踩坑", "焦虑"],
+
+      // 高风险词会明显降低平台安全分，也会影响整体问题判断。
+      dangerWords: ["震惊", "黑幕", "内幕曝光", "毁掉孩子", "最恐怖", "惊天秘密", "100%有效", "彻底完了", "一夜暴富", "必看", "全网疯传", "血亏", "割韭菜", "不看后悔", "终于藏不住了", "太可怕了", "家长炸锅", "学校慌了", "教育崩了", "普通人完了", "改变命运"],
+      strongRiskWords: ["让孩子逆袭", "偷偷变强", "成绩飞速提升", "再不醒悟就晚了", "所有家长都该", "值得所有家长深思", "每个父母都该看看"],
+      sensitiveWords: ["政治", "医疗", "药", "死亡", "自杀", "校园安全", "霸凌", "未成年人", "事故", "犯罪", "举报", "爆料"],
+
+      // 空泛词和机构广告感会降低利他性、打开欲和账号匹配度。
+      vaguePhrases: ["值得所有家长深思", "每个父母都该看看", "给我们上了一课", "教育的本质", "深度好文", "人生道理", "底层逻辑", "认知升级"],
+      adWords: ["报名", "课程", "训练营", "私教", "提分", "逆袭", "变现", "速成", "秘籍", "飞速提升", "名师"],
+      academicWords: ["社会资本", "资源配置", "理论视角", "机制研究", "路径分析", "范式", "结构性", "实证分析"]
+    };
+
+    const titleInput = document.getElementById("titleInput");
+    const rateBtn = document.getElementById("rateBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const resultsEl = document.getElementById("results");
+    const summaryEl = document.getElementById("summary");
+    const copyStatusEl = document.getElementById("copyStatus");
+
+    let lastPlainText = "";
+
+    rateBtn.addEventListener("click", rateAllTitles);
+    copyBtn.addEventListener("click", copyResults);
+
+    function rateAllTitles() {
+      const titles = titleInput.value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      copyStatusEl.textContent = "";
+
+      if (!titles.length) {
+        resultsEl.innerHTML = '<p class="empty">请先在文本框里输入至少一个标题。</p>';
+        summaryEl.textContent = "尚未评分";
+        copyBtn.disabled = true;
+        lastPlainText = "";
+        return;
+      }
+
+      const rated = titles.map(rateTitle);
+      renderResults(rated);
+      lastPlainText = rated.map(formatPlainText).join("\n\n------------------------------\n\n");
+      copyBtn.disabled = false;
+
+      const average = Math.round(rated.reduce((sum, item) => sum + item.total, 0) / rated.length);
+      summaryEl.textContent = `共 ${rated.length} 个标题，平均 ${average} / 50`;
+    }
+
+    function rateTitle(title) {
+      const facts = analyzeTitle(title);
+      const scores = {
+        hot: scoreHot(facts),
+        utility: scoreUtility(facts),
+        curiosity: scoreCuriosity(facts),
+        safety: scoreSafety(facts),
+        fit: scoreFit(facts)
+      };
+
+      const total = Object.values(scores).reduce((sum, value) => sum + value, 0);
+      const problem = buildProblem(facts, scores);
+      const suggestion = buildSuggestion(facts, scores);
+      const rewrite = buildRewrite(title, facts, scores);
+
+      return { title, facts, scores, total, problem, suggestion, rewrite };
+    }
+
+    function analyzeTitle(title) {
+      return {
+        title,
+        length: countChineseAwareLength(title),
+        hasQuestion: /[？?]/.test(title),
+        hasNumber: /(\d+|[一二三四五六七八九十两]+)(个|件|张|条|步|招|问|年级|岁|分钟|天|次|种|点)?/.test(title),
+        hasColonLike: /[:：；;]/.test(title),
+        audienceHits: findHits(title, RULES.audienceWords),
+        sceneHits: findHits(title, RULES.sceneWords),
+        dadVoiceHits: findHits(title, RULES.dadVoiceWords),
+        utilityHits: findHits(title, RULES.utilityWords),
+        hotHits: findHits(title, RULES.hotWords),
+        mildTrafficHits: findHits(title, RULES.mildTrafficWords),
+        curiosityHits: findHits(title, RULES.curiosityWords),
+        conflictHits: findHits(title, RULES.conflictWords),
+        dangerHits: findHits(title, RULES.dangerWords),
+        strongRiskHits: findHits(title, RULES.strongRiskWords),
+        sensitiveHits: findHits(title, RULES.sensitiveWords),
+        vagueHits: findHits(title, RULES.vaguePhrases),
+        adHits: findHits(title, RULES.adWords),
+        academicHits: findHits(title, RULES.academicWords)
+      };
+    }
+
+    function scoreHot(facts) {
+      let score = 3;
+      score += Math.min(4, facts.hotHits.length * 2);
+      score += Math.min(2, facts.mildTrafficHits.length);
+      if (facts.hasNumber) score += 1;
+      if (facts.hasColonLike) score += 1;
+      if (facts.sceneHits.length && facts.audienceHits.length) score += 1;
+      if (!facts.hotHits.length && !facts.mildTrafficHits.length) score -= 2;
+      if (facts.vagueHits.length) score -= 1;
+      return clampScore(score);
+    }
+
+    function scoreUtility(facts) {
+      let score = 3;
+      score += Math.min(5, facts.utilityHits.length * 2);
+      if (facts.audienceHits.length) score += 1;
+      if (facts.sceneHits.length) score += 1;
+      if (facts.hasNumber) score += 1;
+      if (!facts.utilityHits.length) score -= 2;
+      if (!facts.audienceHits.length && !facts.sceneHits.length) score -= 2;
+      if (facts.vagueHits.length) score -= 2;
+      if (facts.adHits.length) score -= 1;
+      return clampScore(score);
+    }
+
+    function scoreCuriosity(facts) {
+      let score = 3;
+      score += Math.min(3, facts.curiosityHits.length);
+      score += Math.min(2, facts.conflictHits.length);
+      if (facts.hasQuestion) score += 1;
+      if (facts.hasNumber) score += 2;
+      if (facts.hasColonLike) score += 1;
+      if (facts.title.length >= 16 && facts.title.length <= 34) score += 1;
+      if (facts.length < 10) score -= 2;
+      if (facts.length > 38) score -= 1;
+      if (!facts.curiosityHits.length && !facts.conflictHits.length && !facts.hasNumber && !facts.hasQuestion) score -= 2;
+      if (facts.vagueHits.length) score -= 2;
+      if (facts.academicHits.length) score -= 2;
+      return clampScore(score);
+    }
+
+    function scoreSafety(facts) {
+      let score = 10;
+      score -= Math.min(7, facts.dangerHits.length * 3);
+      score -= Math.min(4, facts.strongRiskHits.length * 2);
+      if (facts.sensitiveHits.length && (facts.dangerHits.length || facts.strongRiskHits.length)) score -= 2;
+      if (facts.mildTrafficHits.length > 1 && !facts.utilityHits.length) score -= 1;
+      if (facts.adHits.length) score -= 1;
+      return clampScore(score);
+    }
+
+    function scoreFit(facts) {
+      let score = 3;
+      score += Math.min(3, facts.audienceHits.length);
+      score += Math.min(2, facts.sceneHits.length);
+      score += Math.min(3, facts.dadVoiceHits.length * 2);
+      if (facts.utilityHits.length) score += 1;
+      if (facts.dangerHits.length || facts.strongRiskHits.length) score -= 3;
+      if (facts.adHits.length) score -= 2;
+      if (facts.academicHits.length) score -= 2;
+      if (!facts.audienceHits.length && !facts.sceneHits.length) score -= 2;
+      return clampScore(score);
+    }
+
+    function buildProblem(facts, scores) {
+      const problems = [];
+      if (facts.dangerHits.length) problems.push(`有高风险表达“${facts.dangerHits.join("、")}”，容易显得煽动或标题党。`);
+      if (facts.strongRiskHits.length) problems.push(`有夸张或鸡血感表达“${facts.strongRiskHits.join("、")}”，和账号克制气质不太匹配。`);
+      if (scores.utility <= 5) problems.push("读者收益不够明确，家长不容易一眼看出点进去能得到什么帮助。");
+      if (scores.hot <= 5) problems.push("热点感偏弱，看不出为什么现在要读。");
+      if (scores.curiosity <= 5) problems.push("打开欲偏平，缺少具体场景、信息差、数字或轻微冲突。");
+      if (scores.fit <= 5) problems.push("七点半爸爸的家庭生活感和普通家长视角还不够明显。");
+      if (facts.vagueHits.length) problems.push("后半句偏虚，像泛泛总结，没有接住具体问题。");
+      if (facts.adHits.length) problems.push("标题有机构广告感，容易削弱真实家长口吻。");
+      if (facts.academicHits.length) problems.push("表达偏学术，公众号标题的亲近感和打开欲会受影响。");
+
+      if (!problems.length) {
+        problems.push("整体比较均衡，主要可以继续增强具体场景或读者收益，让标题更有记忆点。");
+      }
+
+      return problems.slice(0, 2).join("");
+    }
+
+    function buildSuggestion(facts, scores) {
+      const suggestions = [];
+      if (facts.dangerHits.length || facts.strongRiskHits.length) suggestions.push("先替换惊悚、绝对化词语，改成克制判断。");
+      if (scores.utility <= 7) suggestions.push("补上方法、清单、判断题、一张表或“怎么做”这类明确收益。");
+      if (scores.hot <= 7) suggestions.push("增加新闻、争议、季节节点或家长最近正在讨论的由头。");
+      if (scores.curiosity <= 7) suggestions.push("加入具体数字、具体年级、生活场景或一个温和反常识。");
+      if (scores.fit <= 7) suggestions.push("多用普通家庭、公办娃、带娃、爸爸视角等表达，少一点机构号口吻。");
+
+      if (!suggestions.length) {
+        suggestions.push("可以保留现有方向，再把后半句改得更具体，比如给出“三个判断”或“一个陪娃方法”。");
+      }
+
+      return suggestions.slice(0, 3).join("");
+    }
+
+    function buildRewrite(title, facts, scores) {
+      const clean = cleanRiskyWords(title);
+      const topic = normalizeTopic(extractTopic(clean), facts);
+      const audience = facts.audienceHits[0] || facts.sceneHits[0] || "孩子";
+
+      if (facts.dangerHits.length || facts.strongRiskHits.length) {
+        return `${asThing(topic)}，普通家长先别急着焦虑，先看懂这三个问题`;
+      }
+
+      if (scores.utility <= 5) {
+        return `${topic}，给普通家长的3个判断和一个可试的方法`;
+      }
+
+      if (scores.hot <= 5) {
+        return `${topic}最近又被讨论起来，我更想和${audience}聊聊这件事`;
+      }
+
+      if (scores.curiosity <= 5) {
+        return `${topic}，问题可能不在表面：一个四年级爸爸的观察`;
+      }
+
+      if (scores.fit <= 5) {
+        return `${topic}，一个公办娃爸爸想提醒普通家长的三件事`;
+      }
+
+      if (facts.hasNumber || facts.utilityHits.length) {
+        return `${topic}，普通家长可以先看这3个判断`;
+      }
+
+      return `${topic}这件事，先别急着下结论，普通家长可以这样看`;
+    }
+
+    function asThing(topic) {
+      return topic.endsWith("这件事") ? topic : `${topic}这件事`;
+    }
+
+    function cleanRiskyWords(title) {
+      let cleaned = title;
+      RULES.dangerWords.concat(RULES.strongRiskWords).forEach((word) => {
+        cleaned = cleaned.replaceAll(word, "");
+      });
+      return cleaned.replace(/[！!。]+$/g, "").trim();
+    }
+
+    function extractTopic(title) {
+      let topic = title
+        .replace(/^[：:，,。！？!?、\s]+/, "")
+        .replace(/[：:，,。！？!?；;].*$/, "")
+        .trim();
+
+      if (!topic) topic = "这件事";
+      if (countChineseAwareLength(topic) > 18) topic = topic.slice(0, 18);
+      return topic;
+    }
+
+    function normalizeTopic(topic, facts) {
+      const weakTopics = ["这件事", "这个", "这个正在", "正在", "方法", "逆袭方法"];
+      const looksBroken = weakTopics.includes(topic) || /这个.*正在$/.test(topic);
+      if (!looksBroken && countChineseAwareLength(topic) >= 4) return topic;
+
+      if (facts.sceneHits.length) return `${facts.sceneHits[0]}这件事`;
+      if (facts.audienceHits.length) return `${facts.audienceHits[0]}教育这件事`;
+      return "这类教育焦虑";
+    }
+
+    function findHits(title, words) {
+      return words.filter((word) => title.includes(word));
+    }
+
+    function countChineseAwareLength(text) {
+      return Array.from(text.trim()).length;
+    }
+
+    function clampScore(score) {
+      return Math.max(0, Math.min(10, Math.round(score)));
+    }
+
+    function renderResults(rated) {
+      resultsEl.innerHTML = rated.map((item) => {
+        const totalClass = item.total >= 40 ? "good" : item.total >= 30 ? "warn" : "bad";
+        return `
+          <article class="result-card">
+            <div class="title-row">
+              <p class="original">原标题：${escapeHtml(item.title)}</p>
+              <div class="total ${totalClass}">总分<br>${item.total} / 50</div>
+            </div>
+            <div class="scores" aria-label="分项评分">
+              ${renderScore("热点感", item.scores.hot)}
+              ${renderScore("利他性", item.scores.utility)}
+              ${renderScore("打开欲", item.scores.curiosity)}
+              ${renderScore("平台安全", item.scores.safety)}
+              ${renderScore("匹配度", item.scores.fit)}
+            </div>
+            <div class="notes">
+              <p class="note"><strong>主要问题：</strong>${escapeHtml(item.problem)}</p>
+              <p class="note"><strong>修改建议：</strong>${escapeHtml(item.suggestion)}</p>
+              <p class="note"><strong>改写标题：</strong>${escapeHtml(item.rewrite)}</p>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderScore(name, value) {
+      return `
+        <div class="score-item">
+          <span class="score-name">${name}</span>
+          <span class="score-value">${value} / 10</span>
+        </div>
+      `;
+    }
+
+    function formatPlainText(item) {
+      return `原标题：${item.title}
+总分：${item.total} / 50
+
+分项评分：
+热点感：${item.scores.hot} / 10
+利他性：${item.scores.utility} / 10
+打开欲：${item.scores.curiosity} / 10
+平台安全：${item.scores.safety} / 10
+七点半爸爸匹配度：${item.scores.fit} / 10
+
+主要问题：
+${item.problem}
+
+修改建议：
+${item.suggestion}
+
+改写标题：
+${item.rewrite}`;
+    }
+
+    async function copyResults() {
+      if (!lastPlainText) return;
+
+      try {
+        await navigator.clipboard.writeText(lastPlainText);
+        copyStatusEl.textContent = "已复制到剪贴板。";
+      } catch (error) {
+        fallbackCopy(lastPlainText);
+        copyStatusEl.textContent = "已复制。如果浏览器拦截，请手动复制弹出的文本。";
+      }
+
+      window.setTimeout(() => {
+        copyStatusEl.textContent = "";
+      }, 2200);
+    }
+
+    function fallbackCopy(text) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "fixed";
+      temp.style.left = "-9999px";
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+  </script>
+</body>
+</html>
